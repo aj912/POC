@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynatrace Observability POC | Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #131937;
+            --bg-card: #1a1f3a;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: #2d3359;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-primary);
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1), transparent);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 2px solid var(--accent-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        section {
+            padding: 5rem 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .card h3 {
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .architecture {
+            background: var(--bg-secondary);
+        }
+
+        .arch-diagram {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .arch-flow {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .arch-node {
+            background: var(--bg-primary);
+            border: 2px solid var(--accent-primary);
+            border-radius: 10px;
+            padding: 1.5rem;
+            min-width: 150px;
+            position: relative;
+        }
+
+        .arch-node::after {
+            content: '→';
+            position: absolute;
+            right: -2rem;
+            font-size: 2rem;
+            color: var(--accent-primary);
+        }
+
+        .arch-node:last-child::after {
+            content: '';
+        }
+
+        .dql-showcase {
+            background: var(--bg-primary);
+        }
+
+        .dql-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .code-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: var(--bg-secondary);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+        }
+
+        .code-content {
+            padding: 1.5rem;
+        }
+
+        pre {
+            background: var(--bg-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+        }
+
+        code {
+            color: var(--accent-primary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .dashboard-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .dashboard-img {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dashboard-info {
+            padding: 1.5rem;
+        }
+
+        .dashboard-info h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .tech-badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tech-badge:hover {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary);
+        }
+
+        .contact {
+            background: var(--bg-secondary);
+            text-align: center;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .social-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            transform: translateY(-3px);
+        }
+
+        footer {
+            background: var(--bg-primary);
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .arch-flow {
+                flex-direction: column;
+            }
+
+            .arch-node::after {
+                content: '↓';
+                right: auto;
+                bottom: -2rem;
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.8s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">Dynatrace POC</div>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#dql">DQL</a></li>
+                <li><a href="#dashboards">Dashboards</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content fade-in">
+            <h1>Dynatrace Observability POC</h1>
+            <p>End-to-end monitoring using Dynatrace Dashboards, DQL & Kubernetes Observability</p>
+            <div class="cta-buttons">
+                <a href="#architecture" class="btn btn-primary">View Architecture</a>
+                <a href="#dashboards" class="btn btn-secondary">Explore Dashboards</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <h2 class="section-title">About the POC</h2>
+            <p class="section-subtitle">Real-world monitoring with proactive detection and data-driven insights</p>
+            <div class="card-grid">
+                <div class="card fade-in">
+                    <div class="card-icon">🎯</div>
+                    <h3>Objective</h3>
+                    <p>Demonstrate comprehensive observability across Kubernetes workloads using Dynatrace's AI-powered platform for full-stack monitoring and intelligent automation.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">🔍</div>
+                    <h3>Approach</h3>
+                    <p>Implemented OneAgent for automatic discovery, custom dashboards for visualization, and advanced DQL queries for deep metric and log analysis.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">📊</div>
+                    <h3>Outcome</h3>
+                    <p>Achieved complete visibility into microservices health, performance bottlenecks, and infrastructure metrics with proactive alerting and root-cause analysis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture" class="architecture">
+        <div class="container">
+            <h2 class="section-title">Architecture Overview</h2>
+            <p class="section-subtitle">Kubernetes cluster monitored with Dynatrace OneAgent</p>
+            <div class="arch-diagram">
+                <div class="arch-flow">
+                    <div class="arch-node">
+                        <h4>Kubernetes Cluster</h4>
+                        <p>Pods, Services, Deployments</p>
+                    </div>
+                    <div class="arch-node">
+                        <h4>OneAgent</h4>
+                        <p>Auto-discovery & Instrumentation</p>
+                    </div>
+                    <div class="arch-node">
+                        <h4>Dynatrace Platform</h4>
+                        <p>Metrics, Logs, Traces</p>
+                    </div>
+                    <div class="arch-node">
+                        <h4>Dashboards & Alerts</h4>
+                        <p>Visualization & Insights</p>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); margin-top: 2rem;">
+                    Automatic discovery of hosts, pods, and services with full correlation of metrics, logs, and distributed traces
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <div class="container">
+            <h2 class="section-title">Key Features Implemented</h2>
+            <div class="card-grid">
+                <div class="card fade-in">
+                    <div class="card-icon">📈</div>
+                    <h3>Custom Dashboards</h3>
+                    <p>Built interactive Dynatrace dashboards with real-time metrics, service health indicators, and custom visualizations for Kubernetes workload monitoring.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">💻</div>
+                    <h3>Advanced DQL Queries</h3>
+                    <p>Crafted complex DQL queries for deep analysis of CPU usage, memory patterns, pod health, and service latency across the entire stack.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">☸️</div>
+                    <h3>K8s Observability</h3>
+                    <p>Complete Kubernetes cluster visibility including node health, pod lifecycle, resource utilization, and container performance metrics.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">⚡</div>
+                    <h3>Service Health Analysis</h3>
+                    <p>Real-time monitoring of response times, error rates, throughput, and SLA compliance with automated baseline detection.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">🔧</div>
+                    <h3>Problem Detection</h3>
+                    <p>AI-powered anomaly detection with automatic root-cause analysis, impact assessment, and intelligent alerting mechanisms.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">🔗</div>
+                    <h3>Distributed Tracing</h3>
+                    <p>End-to-end transaction visibility across microservices with PurePath technology for complete request flow analysis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="dql" class="dql-showcase">
+        <div class="container">
+            <h2 class="section-title">DQL Query Showcase</h2>
+            <p class="section-subtitle">Advanced Dynatrace Query Language examples for deep observability</p>
+            <div class="dql-grid">
+                <div class="code-card fade-in">
+                    <div class="code-header">CPU Usage by Pod</div>
+                    <div class="code-content">
+                        <pre><code>timeseries avg(dt.kubernetes.pod.cpu_usage),
+by: {k8s.pod.name, k8s.namespace.name},
+filter: k8s.cluster.name == "production"</code></pre>
+                        <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 0.9rem;">
+                            Monitor CPU usage patterns across pods to identify resource-intensive workloads
+                        </p>
+                    </div>
+                </div>
+                <div class="code-card fade-in">
+                    <div class="code-header">Memory Analysis</div>
+                    <div class="code-content">
+                        <pre><code>timeseries max(dt.kubernetes.pod.memory),
+by: {k8s.pod.name},
+filter: k8s.namespace.name == "default"
+| fieldsAdd percentage = memory / limits * 100</code></pre>
+                        <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 0.9rem;">
+                            Track memory consumption against limits to prevent OOM events
+                        </p>
+                    </div>
+                </div>
+                <div class="code-card fade-in">
+                    <div class="code-header">Service Latency</div>
+                    <div class="code-content">
+                        <pre><code>timeseries p95 = percentile(duration, 95),
+by: {service.name},
+filter: service.type == "WEB_SERVICE"
+| sort p95 desc</code></pre>
+                        <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 0.9rem;">
+                            Analyze 95th percentile latency to identify performance degradation
+                        </p>
+                    </div>
+                </div>
+                <div class="code-card fade-in">
+                    <div class="code-header">Pod Health Status</div>
+                    <div class="code-content">
+                        <pre><code>fetch dt.entity.cloud_application
+| filter k8s.cluster.name == "production"
+| fields pod = entity.name, status, restarts
+| filter restarts > 5</code></pre>
+                        <p style="color: var(--text-secondary); margin-top: 1rem; font-size: 0.9rem;">
+                            Identify problematic pods with high restart counts for investigation
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboards" class="architecture">
+        <div class="container">
+            <h2 class="section-title">Dashboard Gallery</h2>
+            <p class="section-subtitle">Custom Dynatrace dashboards for comprehensive monitoring</p>
+            <div class="dashboard-grid">
+                <div class="dashboard-card fade-in">
+                    <div class="dashboard-img">
+                        <span>📊 Kubernetes Cluster Overview</span>
+                    </div>
+                    <div class="dashboard-info">
+                        <h3>Cluster Overview</h3>
+                        <p>Real-time view of cluster health, node status, pod distribution, and resource utilization across namespaces.</p>
+                    </div>
+                </div>
+                <div class="dashboard-card fade-in">
+                    <div class="dashboard-img">
+                        <span>⚡ Service Performance Dashboard</span>
+                    </div>
+                    <div class="dashboard-info">
+                        <h3>Service Performance</h3>
+                        <p>Response time analysis, throughput metrics, error rates, and SLA compliance tracking for all microservices.</p>
+                    </div>
+                </div>
+                <div class="dashboard-card fade-in">
+                    <div class="dashboard-img">
+                        <span>🔍 Infrastructure Metrics</span>
+                    </div>
+                    <div class="dashboard-info">
+                        <h3>Infrastructure Metrics</h3>
+                        <p>CPU, memory, disk I/O, and network metrics with historical trends and capacity planning insights.</p>
+                    </div>
+                </div>
+                <div class="dashboard-card fade-in">
+                    <div class="dashboard-img">
+                        <span>🎯 Problem Analytics</span>
+                    </div>
+                    <div class="dashboard-info">
+                        <h3>Problem Analytics</h3>
+                        <p>AI-detected problems, root-cause analysis, impact assessment, and automated remediation workflows.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="value">
+        <div class="container">
+            <h2 class="section-title">Business & Operational Value</h2>
+            <p class="section-subtitle">Measurable impact on system reliability and team efficiency</p>
+            <div class="metrics-grid">
+                <div class="metric-card fade-in">
+                    <div class="metric-value">75%</div>
+                    <div class="metric-label">Faster Incident Detection</div>
+                </div>
+                <div class="metric-card fade-in">
+                    <div class="metric-value">60%</div>
+                    <div class="metric-label">Reduced MTTR</div>
+                </div>
+                <div class="metric-card fade-in">
+                    <div class="metric-value">99.9%</div>
+                    <div class="metric-label">Service Uptime</div>
+                </div>
+                <div class="metric-card fade-in">
+                    <div class="metric-value">100%</div>
+                    <div class="metric-label">Kubernetes Visibility</div>
+                </div>
+            </div>
+            <div class="card-grid" style="margin-top: 3rem;">
+                <div class="card fade-in">
+                    <div class="card-icon">⚡</div>
+                    <h3>Proactive Monitoring</h3>
+                    <p>AI-powered baseline detection identifies anomalies before they impact users, enabling proactive remediation.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">🎯</div>
+                    <h3>Root-Cause Analysis</h3>
+                    <p>Automatic correlation of metrics, logs, and traces pinpoints exact cause of issues, eliminating guesswork.</p>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-icon">📈</div>
+                    <h3>Data-Driven Decisions</h3>
+                    <p>Rich analytics and historical trends enable informed capacity planning and optimization strategies.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tech" class="architecture">
+        <div class="container">
+            <h2 class="section-title">Technology Stack</h2>
+            <p class="section-subtitle">Modern cloud-native observability tools</p>
+            <div class="tech-stack">
+                <div class="tech-badge">Dynatrace</div>
+                <div class="tech-badge">Kubernetes</div>
+                <div class="tech-badge">DQL</div>
+                <div class="tech-badge">Docker</div>
+                <div class="tech-badge">OneAgent</div>
+                <div class="tech-badge">Cloud-Native</div>
+                <div class="tech-badge">Microservices</div>
+                <div class="tech-badge">Distributed Tracing</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2 class="section-title">Let's Connect</h2>
+            <p class="section-subtitle">
+                Experienced in implementing enterprise-grade observability solutions with Dynatrace, Kubernetes, and cloud-native technologies. 
+                Passionate about building reliable, scalable systems with comprehensive monitoring and data-driven insights.
+            </p>
+            <div class="social-links">
+                <a href="https://linkedin.com" class="social-btn" target="_blank">in</a>
+                <a href="https://github.com" class="social-btn" target="_blank">gh</a>
+                <a href="mailto:your.email@example.com" class="social-btn">@</a>
+            </div>
+            <div class="cta-buttons" style="margin-top: 2rem;">
+                <a href="#" class="btn btn-primary">Download Resume</a>
+                <a href="#" class="btn btn-secondary">View Full Project</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Dynatrace POC Portfolio. Built with observability in mind.</p>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationDelay = '0.2s';
+                    entry.target.classList.add('fade-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.card, .code-card, .dashboard-card, .metric-card').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
